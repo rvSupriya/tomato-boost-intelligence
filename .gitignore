@@ -246,3 +246,6 @@ data/processed/
 
 # Local editor settings
 .vscode/
+
+# Internal data profiling report
+outputs/data_profile.csv
