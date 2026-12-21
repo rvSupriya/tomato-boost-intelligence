@@ -221,3 +221,28 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Virtual environment
+.venv/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Original competition files
+data/raw/
+docs/source/
+
+# Generated database and temporary files
+data/processed/
+*.duckdb
+*.duckdb.wal
+
+# Local editor settings
+.vscode/
