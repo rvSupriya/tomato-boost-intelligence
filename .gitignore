@@ -269,3 +269,6 @@ outputs/wild_bootstrap.csv
 outputs/incrementality_summary.json
 
 outputs/robustness_*.csv
+
+outputs/rca_*.csv
+outputs/rca_*.png
