@@ -1,0 +1,266 @@
+version: 1
+
+project: Tomato Boost Intelligence
+
+defaults:
+  currency: INR
+  timezone: Asia/Kolkata
+  attribution_window_hours: 24
+  attribution_model: last_click
+  week_start: Monday
+  dataset_start: "2026-04-06"
+  dataset_end: "2026-10-04"
+  zero_denominator: null
+
+metrics:
+
+  total_gmv:
+    label: Total GMV
+    description: Gross item value of successfully delivered orders.
+    table: analytics.mart_city_daily
+    expression: SUM(gmv_inr)
+    unit: INR
+    format: currency
+    aggregation: additive
+    synonyms:
+      - GMV
+      - gross merchandise value
+      - delivered sales
+
+  total_orders:
+    label: Total Orders
+    description: All deduplicated order attempts across all statuses.
+    table: analytics.mart_city_daily
+    expression: SUM(total_orders)
+    unit: count
+    aggregation: additive
+
+  delivered_orders:
+    label: Delivered Orders
+    description: Successfully delivered orders.
+    table: analytics.mart_city_daily
+    expression: SUM(delivered_orders)
+    unit: count
+    aggregation: additive
+    synonyms:
+      - successful orders
+      - completed orders
+
+  cancelled_orders:
+    label: Cancelled Orders
+    table: analytics.mart_city_daily
+    expression: SUM(cancelled_orders)
+    unit: count
+    aggregation: additive
+
+  payment_failed_orders:
+    label: Payment Failed Orders
+    table: analytics.mart_city_daily
+    expression: SUM(payment_failed_orders)
+    unit: count
+    aggregation: additive
+
+  average_order_value:
+    label: Average Order Value
+    description: Gross delivered GMV divided by delivered orders.
+    table: analytics.mart_city_daily
+    expression: SUM(gmv_inr) / NULLIF(SUM(delivered_orders), 0)
+    unit: INR
+    aggregation: ratio
+    synonyms:
+      - AOV
+      - average order size
+
+  net_merchandise_value:
+    label: Net Merchandise Value
+    description: Delivered item value after discounts, excluding delivery fees.
+    table: analytics.mart_city_daily
+    expression: SUM(net_merchandise_value_inr)
+    unit: INR
+    aggregation: additive
+
+  recorded_ad_spend:
+    label: Recorded Advertising Spend
+    description: All recorded click costs, including excluded advertising events.
+    table: analytics.mart_campaign_daily
+    expression: SUM(recorded_spend_inr)
+    unit: INR
+    aggregation: additive
+    synonyms:
+      - total ad spend
+      - advertising expenditure
+
+  eligible_ad_spend:
+    label: Eligible Advertising Spend
+    description: Click costs satisfying campaign and launch eligibility rules.
+    table: analytics.mart_campaign_daily
+    expression: SUM(eligible_spend_inr)
+    unit: INR
+    aggregation: additive
+
+  excluded_ad_spend:
+    label: Excluded Advertising Spend
+    table: analytics.mart_campaign_daily
+    expression: SUM(excluded_spend_inr)
+    unit: INR
+    aggregation: additive
+
+  eligible_clicks:
+    label: Eligible Clicks
+    table: analytics.mart_campaign_daily
+    expression: SUM(eligible_clicks)
+    unit: count
+    aggregation: additive
+
+  eligible_impressions:
+    label: Eligible Impressions
+    description: Eligible served impressions, not only viewable impressions.
+    table: analytics.mart_campaign_daily
+    expression: SUM(eligible_impressions)
+    unit: count
+    aggregation: additive
+
+  click_through_rate:
+    label: Click Through Rate
+    description: Eligible clicks divided by eligible served impressions.
+    table: analytics.mart_campaign_daily
+    expression: 100.0 * SUM(eligible_clicks) / NULLIF(SUM(eligible_impressions), 0)
+    unit: percent
+    aggregation: ratio
+    synonyms:
+      - CTR
+      - click through percentage
+
+  viewability_rate:
+    label: Viewability Rate
+    table: analytics.mart_campaign_daily
+    expression: 100.0 * SUM(eligible_viewable_impressions) / NULLIF(SUM(eligible_impressions), 0)
+    unit: percent
+    aggregation: ratio
+
+  converted_clicks:
+    label: Converted Clicks
+    description: Eligible clicks credited with at least one delivered order.
+    table: analytics.mart_campaign_daily
+    expression: SUM(converted_clicks)
+    unit: count
+    aggregation: additive
+
+  click_conversion_rate:
+    label: Click Conversion Rate
+    description: Converted clicks divided by eligible clicks.
+    table: analytics.mart_campaign_daily
+    expression: 100.0 * SUM(converted_clicks) / NULLIF(SUM(eligible_clicks), 0)
+    unit: percent
+    aggregation: ratio
+    synonyms:
+      - ad conversion rate
+      - click to order conversion
+
+  attributed_orders:
+    label: Attributed Orders
+    description: Delivered orders credited using 24-hour last-click attribution.
+    table: analytics.mart_campaign_daily
+    expression: SUM(attributed_orders)
+    unit: count
+    aggregation: additive
+
+  attributed_gmv:
+    label: Attributed GMV
+    description: Gross delivered item value credited to eligible advertising clicks.
+    table: analytics.mart_campaign_daily
+    expression: SUM(attributed_gmv_inr)
+    unit: INR
+    aggregation: additive
+
+  conventional_roas:
+    label: Conventional ROAS
+    description: Attributed GMV divided by eligible advertising spend. Not a causal estimate.
+    table: analytics.mart_campaign_daily
+    expression: SUM(attributed_gmv_inr) / NULLIF(SUM(eligible_spend_inr), 0)
+    unit: multiple
+    aggregation: ratio
+    synonyms:
+      - ROAS
+      - sales ROAS
+      - attributed return on ad spend
+
+  average_cpc:
+    label: Average Cost Per Click
+    table: analytics.mart_campaign_daily
+    expression: SUM(eligible_spend_inr) / NULLIF(SUM(eligible_clicks), 0)
+    unit: INR
+    aggregation: ratio
+    synonyms:
+      - CPC
+      - cost per click
+
+  sessions:
+    label: Sessions
+    table: analytics.mart_city_daily
+    expression: SUM(sessions)
+    unit: count
+    aggregation: additive
+
+  session_conversion_rate:
+    label: Session Conversion Rate
+    description: Aggregate delivered orders per session, expressed as a percentage.
+    table: analytics.mart_city_daily
+    expression: 100.0 * SUM(delivered_orders) / NULLIF(SUM(sessions), 0)
+    unit: percent
+    aggregation: ratio
+
+  cancellation_rate:
+    label: Cancellation Rate
+    table: analytics.mart_city_daily
+    expression: 100.0 * SUM(cancelled_orders) / NULLIF(SUM(total_orders), 0)
+    unit: percent
+    aggregation: ratio
+
+  payment_failure_rate:
+    label: Payment Failure Rate
+    table: analytics.mart_city_daily
+    expression: 100.0 * SUM(payment_failed_orders) / NULLIF(SUM(total_orders), 0)
+    unit: percent
+    aggregation: ratio
+
+  advertiser_count:
+    label: Advertising Restaurants
+    description: Distinct restaurants with at least one eligible advertising click.
+    table: analytics.mart_campaign_daily
+    expression: COUNT(DISTINCT CASE WHEN eligible_clicks > 0 THEN restaurant_id END)
+    unit: count
+    aggregation: distinct_count
+
+  attributed_customer_count:
+    label: Distinct Attributed Customers
+    description: Distinct customers with at least one attributed delivered order.
+    table: analytics.fact_attribution
+    expression: COUNT(DISTINCT customer_id)
+    unit: count
+    aggregation: distinct_count
+    privacy: aggregate_only
+
+  incremental_gmv:
+    label: Incremental GMV
+    description: Estimated additional GMV caused by Boost availability.
+    unit: INR
+    aggregation: model_estimate
+    status: pending_causal_analysis
+
+  incremental_orders:
+    label: Incremental Orders
+    description: Estimated additional delivered orders caused by Boost availability.
+    unit: count
+    aggregation: model_estimate
+    status: pending_causal_analysis
+
+  incremental_roas:
+    label: Incremental ROAS
+    description: Estimated incremental GMV divided by eligible spend over the same treatment population and period.
+    unit: multiple
+    aggregation: model_estimate
+    status: pending_causal_analysis
+    synonyms:
+      - iROAS
+      - causal ROAS

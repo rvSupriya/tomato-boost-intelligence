@@ -1,0 +1,104 @@
+version: 1
+
+default_join_policy: many_to_one
+
+relationships:
+
+  - from: fact_orders
+    to: dim_restaurant
+    keys: [restaurant_id]
+    cardinality: many_to_one
+
+  - from: fact_ad_clicks
+    to: dim_campaign
+    keys: [campaign_id]
+    cardinality: many_to_one
+
+  - from: fact_ad_clicks
+    to: dim_restaurant
+    keys: [restaurant_id]
+    cardinality: many_to_one
+
+  - from: fact_ad_impressions
+    to: dim_campaign
+    keys: [campaign_id]
+    cardinality: many_to_one
+
+  - from: fact_attribution
+    to: dim_restaurant
+    keys: [restaurant_id]
+    cardinality: many_to_one
+
+  - from: mart_campaign_daily
+    to: dim_campaign
+    keys: [campaign_id]
+    cardinality: many_to_one
+
+  - from: mart_campaign_daily
+    to: dim_restaurant
+    keys: [restaurant_id]
+    cardinality: many_to_one
+
+  - from: mart_restaurant_daily
+    to: dim_restaurant
+    keys: [restaurant_id]
+    cardinality: many_to_one
+
+  - from: mart_city_daily
+    to: dim_city
+    keys: [city]
+    cardinality: many_to_one
+
+  - from: mart_city_platform_daily
+    to: dim_city_day
+    keys: [city, date_key]
+    cardinality: many_to_one
+
+shared_dimensions:
+
+  dim_date:
+    keys: [date_key]
+    applies_to:
+      - fact_orders
+      - fact_ad_clicks
+      - fact_ad_impressions
+      - fact_sessions
+      - fact_click_conversion
+      - mart_campaign_daily
+      - mart_restaurant_daily
+      - mart_city_daily
+      - mart_city_platform_daily
+
+  dim_city:
+    keys: [city]
+    applies_to:
+      - fact_orders
+      - fact_ad_clicks
+      - fact_ad_impressions
+      - fact_sessions
+      - mart_campaign_daily
+      - mart_restaurant_daily
+      - mart_city_daily
+      - mart_city_platform_daily
+
+forbidden_patterns:
+
+  - Direct many-to-many joins between raw fact tables.
+
+  - Joining orders and clicks only on restaurant_id.
+
+  - Joining orders and clicks only on city and date.
+
+  - Summing matched click cost from fact_attribution.
+
+  - Averaging daily CTR, ROAS, AOV or conversion rates.
+
+  - Summing distinct customer counts across time periods.
+
+  - Exposing individual customer identifiers.
+
+  - Treating conventional ROAS as incremental ROAS.
+
+  - Querying raw or staging schemas from the public analyst.
+
+  - Executing write operations or external file access.

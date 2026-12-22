@@ -1,0 +1,96 @@
+version: 1
+
+business_rules:
+
+  gmv:
+    included_status: delivered
+    value_column: items_value_inr
+    include_delivery_fee: false
+    subtract_discount: false
+
+  advertising_eligibility:
+    require_valid_campaign: true
+    require_matching_restaurant: true
+    require_within_campaign_dates: true
+    require_post_city_launch: true
+    require_valid_cost: true
+
+  attribution:
+    model: last_click
+    window_hours: 24
+    require_same_customer: true
+    require_same_restaurant: true
+    require_delivered_order: true
+    require_eligible_click: true
+    allow_equal_timestamps: true
+    inclusive_window_boundary: true
+    tie_breaker: click_id_desc
+    maximum_clicks_per_order: 1
+    multiple_orders_per_click: true
+    missing_customer_policy: exclude_from_attribution
+    right_censored_click_policy: retain_and_flag
+
+  advertiser:
+    definition: At least one eligible click in the relevant period.
+
+  active_campaign:
+    definition: Date within campaign start and end dates and on or after city launch.
+
+  top_advertisers:
+    population: Restaurants with positive recorded spend.
+    fraction: 0.10
+    rounding: ceiling
+    tie_breaker: restaurant_id_ascending
+    spend_basis: recorded_ad_spend
+
+  week:
+    definition: Sequential dataset week.
+    first_week_start: "2026-04-06"
+    week_start_day: Monday
+
+  launch:
+    early:
+      date: "2026-06-01"
+      cities:
+        - Bengaluru
+        - Chennai
+        - Hyderabad
+        - Pune
+
+    late:
+      date: "2026-07-27"
+      cities:
+        - Ahmedabad
+        - Delhi
+        - Jaipur
+        - Kolkata
+        - Mumbai
+
+  ambiguity:
+
+    revenue:
+      action: clarify
+      reason: Could mean GMV, net merchandise value or platform revenue.
+
+    conversion_rate:
+      action: clarify
+      reason: Could mean advertising click conversion or session conversion.
+
+    best_restaurant:
+      action: clarify
+      reason: Could mean highest GMV, ROAS, orders or conversion.
+
+    profit:
+      action: unavailable
+      reason: Commission, operating costs and profit data are unavailable.
+
+    incremental_roas:
+      action: require_causal_result
+      reason: Attribution alone cannot establish incremental returns.
+
+  security:
+    read_only: true
+    allowed_schema: analytics
+    expose_customer_identifiers: false
+    allow_external_file_access: false
+    allow_write_operations: false

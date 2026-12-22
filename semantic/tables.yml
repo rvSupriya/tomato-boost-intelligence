@@ -1,0 +1,168 @@
+version: 1
+
+schema: analytics
+
+tables:
+
+  dim_restaurant:
+    type: dimension
+    description: Restaurant master information.
+    grain: One row per restaurant.
+    primary_key: [restaurant_id]
+    dimensions:
+      - restaurant_id
+      - restaurant_name
+      - city
+      - cuisine
+      - rating
+      - onboarded_date
+
+  dim_city:
+    type: dimension
+    description: City master and Boost rollout information.
+    grain: One row per city.
+    primary_key: [city]
+    dimensions:
+      - city
+      - launch_date
+      - launch_group
+      - launch_week
+
+  dim_campaign:
+    type: dimension
+    description: Advertising campaign configuration.
+    grain: One row per campaign.
+    primary_key: [campaign_id]
+    dimensions:
+      - campaign_id
+      - restaurant_id
+      - city
+      - objective
+      - start_date
+      - end_date
+
+  dim_date:
+    type: dimension
+    description: Calendar attributes and dataset week numbers.
+    grain: One row per date.
+    primary_key: [date_key]
+    dimensions:
+      - date_key
+      - year
+      - month
+      - month_name
+      - dataset_week
+      - week_start_date
+      - day_name
+      - is_weekend
+
+  dim_city_day:
+    type: dimension
+    description: City-level weather, festivals and treatment status.
+    grain: One row per city and date.
+    primary_key: [city, date_key]
+
+  fact_orders:
+    type: fact
+    description: Deduplicated orders across all statuses.
+    grain: One row per order.
+    primary_key: [order_id]
+    restricted_columns: [customer_id, order_id]
+
+  fact_ad_clicks:
+    type: fact
+    description: Recorded clicks with advertising eligibility flags.
+    grain: One row per click.
+    primary_key: [click_id]
+    restricted_columns: [customer_id, click_id]
+
+  fact_ad_impressions:
+    type: fact
+    description: Daily campaign impression records.
+    grain: One row per campaign and date.
+    primary_key: [campaign_id, date_key]
+
+  fact_sessions:
+    type: fact
+    description: Aggregate application sessions.
+    grain: One row per city, date, platform and app version.
+    primary_key: [city, date_key, platform, app_version]
+
+  fact_attribution:
+    type: fact
+    description: Delivered orders matched to the last eligible click.
+    grain: One row per attributed order.
+    primary_key: [order_id]
+    restricted_columns: [customer_id, order_id, click_id]
+    warning: Matched click cost is not additive across orders.
+
+  fact_click_conversion:
+    type: fact
+    description: Eligible clicks and their attributed order outcomes.
+    grain: One row per eligible click.
+    primary_key: [click_id]
+    restricted_columns: [customer_id, click_id]
+
+  mart_campaign_daily:
+    type: mart
+    description: Preferred source for advertising performance.
+    grain: One row per campaign and date.
+    primary_key: [campaign_id, date_key]
+    dimensions:
+      - campaign_id
+      - restaurant_id
+      - city
+      - cuisine
+      - date_key
+      - dataset_week
+      - objective
+      - launch_group
+    attribution_date_basis: click_date
+
+  mart_restaurant_daily:
+    type: mart
+    description: Preferred source for restaurant performance.
+    grain: One row per restaurant and date.
+    primary_key: [restaurant_id, date_key]
+    dimensions:
+      - restaurant_id
+      - restaurant_name
+      - city
+      - cuisine
+      - date_key
+      - dataset_week
+      - ever_advertised
+      - is_post_launch
+      - is_onboarded
+      - is_advertising_active
+    order_date_basis: order_date
+    attribution_date_basis: click_date
+
+  mart_city_daily:
+    type: mart
+    description: Preferred source for overall GMV, city performance and causal analysis.
+    grain: One row per city and date.
+    primary_key: [city, date_key]
+    dimensions:
+      - city
+      - date_key
+      - dataset_week
+      - launch_group
+      - treatment
+      - is_post_launch
+      - is_festival
+      - is_weekend
+
+  mart_city_platform_daily:
+    type: mart
+    description: Preferred source for platform and application version root cause analysis.
+    grain: One row per city, date, platform and app version.
+    primary_key: [city, date_key, platform, app_version]
+    dimensions:
+      - city
+      - date_key
+      - dataset_week
+      - platform
+      - app_version
+      - launch_group
+      - is_post_launch
