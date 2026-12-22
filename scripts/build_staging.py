@@ -3,7 +3,9 @@ from db import get_connection, ROOT
 STAGING_DIR = ROOT / "models" / "staging"
 
 MODELS = [
-    "stg_restaurants.sql"
+    "stg_restaurants.sql",
+    "stg_cities.sql",
+    "stg_city_aliases.sql"
 ]
 
 
