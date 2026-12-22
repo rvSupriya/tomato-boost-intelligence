@@ -140,3 +140,26 @@ Advertising anomalies will be flagged rather than silently deleted.
 Financial metrics will distinguish recorded advertising spend from analytically eligible spend.
 
 All cleaning decisions and validation results will be documented and version-controlled.
+
+## Final Financial and Volume Reconciliation
+
+| Metric | Recorded | Cleaned / Eligible | Difference |
+|---|---:|---:|---:|
+| Order records | 813135 | 811935 | 1200 |
+| Delivered GMV (INR) | 440875709 | 440228493 | 647216 |
+| Ad clicks | 804876 | 804508 | 368 |
+| Ad spend (INR) | 7774394.02 | 7770833.48 | 3560.54 |
+| Impressions | 35090638 | 35075238 | 15400 |
+| Sessions | 4520144 | 4520144 | 0 |
+
+## Remaining Data Limitations
+
+- 397 cleaned orders have missing customer identifiers.
+- Of these, 382 are delivered orders.
+- Delivered orders without customer identifiers contribute
+  to GMV but cannot participate in customer-level attribution.
+- Ineligible advertising events remain available for auditing.
+- Excluded advertising spend is not assumed to be refunded.
+- Pre-launch violations overlap with campaign-date violations
+  and must not be counted twice.
+- Expected source counts are specific to this dataset snapshot.
