@@ -261,3 +261,7 @@ outputs/baseline_roas.csv
 
 outputs/fixed_effects_did.csv
 outputs/adjusted_roas.csv
+
+outputs/event_study.csv
+outputs/event_study.png
+outputs/wild_bootstrap.csv
