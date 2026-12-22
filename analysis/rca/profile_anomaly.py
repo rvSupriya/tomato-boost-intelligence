@@ -392,8 +392,9 @@ def load_daily_metrics():
         con.close()
 
     data["date_key"] = pd.to_datetime(
-        data["date_key"]
-    )
+    data["date_key"].astype(str),
+    format="%Y-%m-%d"
+    ).astype("datetime64[ns]")
 
     data = calculate_rates(data)
 
