@@ -244,4 +244,3 @@ def test_right_censoring_flag(con):
     """).fetchone()[0]
 
     assert invalid == 0
-python -m pytest tests/ -q
