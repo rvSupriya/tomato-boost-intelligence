@@ -249,3 +249,5 @@ data/processed/
 
 # Internal data profiling report
 outputs/data_profile.csv
+outputs/causal_panel.csv
+outputs/causal_group_summary.csv

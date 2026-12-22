@@ -1,0 +1,6 @@
+duckdb
+pandas
+numpy
+pyyaml
+pytest
+statsmodels==0.14.1
