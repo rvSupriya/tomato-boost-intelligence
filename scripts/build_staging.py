@@ -6,7 +6,8 @@ MODELS = [
     "stg_restaurants.sql",
     "stg_cities.sql",
     "stg_city_aliases.sql",
-    "stg_orders_normalized.sql"
+    "stg_orders_normalized.sql",
+    "stg_orders.sql"
 ]
 
 
