@@ -267,3 +267,5 @@ outputs/event_study.png
 outputs/wild_bootstrap.csv
 
 outputs/incrementality_summary.json
+
+outputs/robustness_*.csv
