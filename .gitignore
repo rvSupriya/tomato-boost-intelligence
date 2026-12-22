@@ -251,3 +251,7 @@ data/processed/
 outputs/data_profile.csv
 outputs/causal_panel.csv
 outputs/causal_group_summary.csv
+
+outputs/weekly_causal_trends.csv
+outputs/pretrend_tests.csv
+outputs/parallel_trends.png
