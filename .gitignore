@@ -265,3 +265,5 @@ outputs/adjusted_roas.csv
 outputs/event_study.csv
 outputs/event_study.png
 outputs/wild_bootstrap.csv
+
+outputs/incrementality_summary.json
