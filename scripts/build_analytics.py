@@ -15,7 +15,12 @@ MODELS = [
     "facts/fact_ad_impressions.sql",
     "facts/fact_sessions.sql",
     "facts/fact_attribution.sql",
-    "facts/fact_click_conversion.sql"
+    "facts/fact_click_conversion.sql",
+
+    "marts/mart_campaign_daily.sql",
+    "marts/mart_restaurant_daily.sql",
+    "marts/mart_city_daily.sql",
+    "marts/mart_city_platform_daily.sql"
 ]
 
 
