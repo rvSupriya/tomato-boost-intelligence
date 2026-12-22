@@ -9,7 +9,10 @@ MODELS = [
     "stg_orders_normalized.sql",
     "stg_orders.sql",
     "stg_campaigns.sql",
-    "stg_ad_clicks.sql"
+    "stg_ad_clicks.sql",
+    "stg_ad_impressions.sql",
+    "stg_sessions.sql",
+    "stg_calendar.sql"
 ]
 
 
