@@ -258,3 +258,6 @@ outputs/parallel_trends.png
 
 outputs/baseline_did.csv
 outputs/baseline_roas.csv
+
+outputs/fixed_effects_did.csv
+outputs/adjusted_roas.csv
