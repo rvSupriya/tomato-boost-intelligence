@@ -218,6 +218,137 @@ def build_summary():
         "rollout comparison period"
 
     ]
+    loo = pd.read_csv(
+        OUTPUT_DIR / "robustness_leave_one_out.csv"
+    )
+
+    placebo = pd.read_csv(
+        OUTPUT_DIR / "robustness_placebo.csv"
+    ).set_index("outcome")
+
+    trends = pd.read_csv(
+        OUTPUT_DIR / "robustness_trend.csv"
+    )
+
+    boundary = pd.read_csv(
+        OUTPUT_DIR / "robustness_boundary.csv"
+    ).iloc[0]
+
+    joint = pd.read_csv(
+        OUTPUT_DIR / "robustness_joint_pretrend.csv"
+    ).set_index("outcome")
+
+    trend_adjusted = trends.loc[
+        trends["specification"]
+        == "M3_with_group_trend"
+    ].set_index("outcome")
+
+    summary["causal_evidence_status"] = (
+        "provisional_assumption_dependent"
+    )
+
+    summary["robustness"] = {
+
+        "leave_one_out_all_positive": bool(
+            (loo["effect"] > 0).all()
+        ),
+
+        "leave_one_out_models": len(loo),
+
+        "placebo_orders_p_value": float(
+            placebo.loc[
+                "delivered_orders", "p_value"
+            ]
+        ),
+
+        "placebo_gmv_p_value": float(
+            placebo.loc["gmv_inr", "p_value"]
+        ),
+
+        "trend_adjusted_incremental_orders": float(
+            trend_adjusted.loc[
+                "delivered_orders",
+                "incremental_total"
+            ]
+        ),
+
+        "trend_adjusted_incremental_gmv": float(
+            trend_adjusted.loc[
+                "gmv_inr",
+                "incremental_total"
+            ]
+        ),
+
+        "trend_adjusted_incremental_roas": float(
+            trend_adjusted.loc[
+                "gmv_inr",
+                "incremental_total"
+            ]
+            / summary["advertising"][
+                "eligible_spend_inr"
+            ]
+        ),
+
+        "trend_adjusted_orders_p_value": float(
+            trend_adjusted.loc[
+                "delivered_orders", "p_value"
+            ]
+        ),
+
+        "trend_adjusted_gmv_p_value": float(
+            trend_adjusted.loc[
+                "gmv_inr", "p_value"
+            ]
+        ),
+
+        "boundary_gmv_pct": float(
+            boundary["boundary_gmv_pct"]
+        ),
+
+        "period_aligned_conventional_roas": float(
+            boundary["period_aligned_roas"]
+        ),
+
+        "joint_pretrend": {}
+
+    }
+
+    for outcome in [
+        "delivered_orders",
+        "gmv_inr"
+    ]:
+
+        row = joint.loc[outcome]
+
+        summary["robustness"][
+            "joint_pretrend"
+        ][outcome] = {
+
+            "status": row["status"],
+
+            "p_value": (
+                float(row["p_value"])
+                if pd.notna(row["p_value"])
+                else None
+            )
+
+        }
+
+    summary["limitations"].extend([
+
+        "Joint pre-trend diagnostics raise "
+        "material identification concerns",
+
+        "Estimates are sensitive to "
+        "differential growth adjustment"
+
+    ])
+
+    summary["interpretation"] = (
+        "Positive but assumption-dependent "
+        "incrementality estimates. "
+        "Causal identification remains uncertain."
+    )
 
     return summary
 

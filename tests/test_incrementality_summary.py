@@ -113,3 +113,41 @@ def test_roas_confidence_interval(summary):
 def test_required_limitations(summary):
 
     assert len(summary["limitations"]) >= 8
+
+def test_causal_evidence_status(summary):
+
+    assert summary["causal_evidence_status"] == (
+        "provisional_assumption_dependent"
+    )
+
+
+def test_robustness_coverage(summary):
+
+    robustness = summary["robustness"]
+
+    assert robustness["leave_one_out_models"] == 18
+
+    assert len(
+        robustness["joint_pretrend"]
+    ) == 2
+
+
+def test_trend_adjusted_roas(summary):
+
+    robustness = summary["robustness"]
+
+    expected = (
+
+        robustness[
+            "trend_adjusted_incremental_gmv"
+        ]
+
+        / summary["advertising"][
+            "eligible_spend_inr"
+        ]
+
+    )
+
+    assert robustness[
+        "trend_adjusted_incremental_roas"
+    ] == pytest.approx(expected)
