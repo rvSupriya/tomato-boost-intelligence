@@ -1,0 +1,51 @@
+from db import get_connection, ROOT
+
+STAGING_DIR = ROOT / "models" / "staging"
+
+MODELS = [
+    "stg_restaurants.sql"
+]
+
+
+def build_staging():
+
+    con = get_connection()
+
+    try:
+        con.execute("BEGIN TRANSACTION")
+
+        con.execute("""
+            CREATE SCHEMA IF NOT EXISTS staging
+        """)
+
+        print("BUILDING STAGING MODELS")
+        print("=" * 60)
+
+        for model in MODELS:
+
+            model_path = STAGING_DIR / model
+
+            sql = model_path.read_text(
+                encoding="utf-8"
+            )
+
+            con.execute(sql)
+
+            print(f"Built: {model}")
+
+        con.execute("COMMIT")
+
+        print("\nStaging models built successfully.")
+
+    except Exception:
+
+        con.execute("ROLLBACK")
+        raise
+
+    finally:
+
+        con.close()
+
+
+if __name__ == "__main__":
+    build_staging()
