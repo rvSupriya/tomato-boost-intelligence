@@ -272,3 +272,5 @@ outputs/robustness_*.csv
 
 outputs/rca_*.csv
 outputs/rca_*.png
+
+outputs/rca_incident_summary.json
