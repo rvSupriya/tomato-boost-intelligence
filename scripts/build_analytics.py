@@ -9,6 +9,10 @@ MODELS = [
     "dimensions/dim_campaign.sql",
     "dimensions/dim_date.sql",
     "dimensions/dim_city_day.sql",
+    "facts/fact_orders.sql",
+    "facts/fact_ad_clicks.sql",
+    "facts/fact_ad_impressions.sql",
+    "facts/fact_sessions.sql"
 ]
 
 
