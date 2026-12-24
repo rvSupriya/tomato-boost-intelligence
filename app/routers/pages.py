@@ -55,7 +55,7 @@ def ads_page(request: Request):
 
     return render_page(
         request,
-        "workspace.html",
+        "ads.html",
         "Ads Team Dashboard",
         "ads",
         "Advertising performance and incrementality intelligence."

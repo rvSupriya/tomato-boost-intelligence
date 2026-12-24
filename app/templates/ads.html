@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block title %}
+Ads Team | Tomato Boost Intelligence
+{% endblock %}
+
+{% block head %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div class="eyebrow">ADS TEAM WORKSPACE</div>
+
+    <h1>Advertising Intelligence</h1>
+
+    <p>
+        Monitor advertising performance and evaluate
+        incremental business impact.
+    </p>
+</div>
+
+<section class="panel section">
+
+    <form id="ads-filters" class="filter-grid">
+
+        <div class="filter-field">
+            <label for="start-date">Start date</label>
+            <input type="date" id="start-date" required>
+        </div>
+
+        <div class="filter-field">
+            <label for="end-date">End date</label>
+            <input type="date" id="end-date" required>
+        </div>
+
+        <div class="filter-field">
+            <label for="city">City</label>
+            <select id="city">
+                <option value="">All cities</option>
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="cuisine">Cuisine</label>
+            <select id="cuisine">
+                <option value="">All cuisines</option>
+            </select>
+        </div>
+
+        <div class="filter-field">
+            <label for="objective">Campaign objective</label>
+            <select id="objective">
+                <option value="">All objectives</option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit"
+                    id="apply-filters"
+                    class="button button-primary">
+                Apply filters
+            </button>
+
+            <button type="button"
+                    id="reset-filters"
+                    class="button button-outline">
+                Reset
+            </button>
+        </div>
+
+    </form>
+
+    <p class="small-note">
+        Campaign objective filters advertising metrics only.
+        Sales metrics reflect date, city and cuisine.
+        Advertising attribution uses click date.
+    </p>
+
+</section>
+
+<div id="ads-status"
+     class="dashboard-status"
+     role="status">
+    Loading dashboard...
+</div>
+
+<section class="section">
+
+    <div class="section-heading">
+        <h2>Performance overview</h2>
+        <p id="selected-scope">Selected dataset period</p>
+    </div>
+
+    <div id="ads-kpis" class="kpi-grid"></div>
+
+</section>
+
+<section class="section">
+
+    <div class="section-heading">
+        <h2>Advertising performance</h2>
+        <p>Explore trends and compare market segments.</p>
+    </div>
+
+    <div class="chart-grid">
+
+        <article class="panel chart-wide">
+            <h3>Daily advertising spend and attributed GMV</h3>
+            <div id="daily-value-chart" class="chart"></div>
+        </article>
+
+        <article class="panel chart-wide">
+            <h3>Daily conventional ROAS</h3>
+            <div id="daily-roas-chart" class="chart"></div>
+        </article>
+
+        <article class="panel">
+            <h3>Conventional ROAS by city</h3>
+            <div id="city-roas-chart" class="chart"></div>
+        </article>
+
+        <article class="panel">
+            <h3>Click conversion by cuisine</h3>
+            <div id="cuisine-chart" class="chart"></div>
+        </article>
+
+    </div>
+
+</section>
+
+<section class="panel section">
+
+    <h2>City performance breakdown</h2>
+
+    <div class="table-container">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>City</th>
+                    <th>Ad spend</th>
+                    <th>Attributed GMV</th>
+                    <th>Attributed orders</th>
+                    <th>CTR</th>
+                    <th>ROAS</th>
+                </tr>
+            </thead>
+
+            <tbody id="city-table"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <div class="section-heading">
+
+        <div class="eyebrow">CAUSAL INTELLIGENCE</div>
+
+        <h2>Does advertising generate incremental value?</h2>
+
+        <p>
+            Fixed early-launch Difference-in-Differences study.
+            These estimates are not affected by dashboard filters.
+        </p>
+
+    </div>
+
+    <div id="causal-status"
+         class="dashboard-status"
+         role="status">
+        Loading incrementality analysis...
+    </div>
+
+    <div id="causal-kpis" class="kpi-grid"></div>
+
+    <div class="chart-grid causal-grid">
+
+        <article class="panel">
+
+            <h3>Attributed versus incremental ROAS</h3>
+
+            <div id="incrementality-chart" class="chart"></div>
+
+        </article>
+
+        <article class="panel">
+
+            <h3>Evidence and uncertainty</h3>
+
+            <div id="causal-evidence"></div>
+
+        </article>
+
+    </div>
+
+    <div class="notice">
+
+        <strong>Interpretation</strong>
+
+        <p>
+            The study estimates the city-level effect of Boost
+            availability, not the effect of an individual
+            restaurant purchasing advertising. Attributed GMV
+            and incremental GMV measure different quantities.
+            Their difference is not proof of wasted advertising spend.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/ads.js') }}"></script>
+{% endblock %}
