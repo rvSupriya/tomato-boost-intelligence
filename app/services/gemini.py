@@ -1,15 +1,114 @@
+import time
+import random
+
 import requests
 
 from app.config import (
     GEMINI_API_KEY,
     GEMINI_MODEL,
-    GEMINI_TIMEOUT_SECONDS,
-    GEMINI_API_BASE_URL
+    GEMINI_API_BASE_URL,
+    GEMINI_TIMEOUT_SECONDS
 )
 
 
+# Retry configuration
+
+MAX_ATTEMPTS = 3
+
+RETRYABLE_STATUS_CODES = {
+    429,
+    500,
+    502,
+    503,
+    504
+}
+
+RETRY_BASE_DELAY = 1.0
+
+TOTAL_REQUEST_BUDGET = 65.0
+
+
 class GeminiError(RuntimeError):
+
     pass
+
+
+def post_with_retry(url, headers, payload):
+
+    deadline = time.monotonic() + TOTAL_REQUEST_BUDGET
+
+    for attempt in range(MAX_ATTEMPTS):
+
+        remaining = deadline - time.monotonic()
+
+        if remaining <= 0:
+
+            raise GeminiError(
+                "Gemini request time budget exceeded."
+            )
+
+        timeout = min(
+            GEMINI_TIMEOUT_SECONDS,
+            remaining
+        )
+
+        try:
+
+            response = requests.post(
+                url,
+                headers=headers,
+                json=payload,
+                timeout=timeout
+            )
+
+        except requests.exceptions.Timeout:
+
+            if attempt == MAX_ATTEMPTS - 1:
+
+                raise GeminiError(
+                    "Gemini request timed out."
+                ) from None
+
+        except requests.exceptions.ConnectionError:
+
+            if attempt == MAX_ATTEMPTS - 1:
+
+                raise GeminiError(
+                    "Unable to connect to Gemini API."
+                ) from None
+
+        except requests.exceptions.RequestException:
+
+            raise GeminiError(
+                "Gemini request failed."
+            ) from None
+
+        else:
+
+            if response.status_code not in RETRYABLE_STATUS_CODES:
+
+                return response
+
+            if attempt == MAX_ATTEMPTS - 1:
+
+                return response
+
+        delay = (
+            RETRY_BASE_DELAY * (2 ** attempt)
+            + random.uniform(0, 0.25)
+        )
+
+        if time.monotonic() + delay >= deadline:
+
+            raise GeminiError(
+                "Gemini request time budget exceeded."
+            )
+
+        time.sleep(delay)
+
+    raise GeminiError(
+        "Gemini request failed after retries."
+    )
 
 
 def generate_text(
@@ -17,6 +116,8 @@ def generate_text(
     system_instruction=None,
     json_mode=False
 ):
+
+    # Validate API configuration.
 
     if not GEMINI_API_KEY:
 
@@ -30,6 +131,8 @@ def generate_text(
             "Prompt cannot be empty."
         )
 
+    # Construct Gemini API endpoint.
+
     url = (
         f"{GEMINI_API_BASE_URL}/models/"
         f"{GEMINI_MODEL}:generateContent"
@@ -40,56 +143,54 @@ def generate_text(
         "Content-Type": "application/json"
     }
 
+    # Generation settings.
+
+    generation_config = {
+        "temperature": 0.1,
+        "maxOutputTokens": 2048
+    }
+
+    if json_mode:
+
+        generation_config["responseMimeType"] = (
+            "application/json"
+        )
+
+    # Build request payload.
+
     payload = {
         "contents": [
             {
                 "role": "user",
                 "parts": [
-                    {"text": prompt}
+                    {
+                        "text": prompt
+                    }
                 ]
             }
         ],
-        "generationConfig": {
-            "temperature": 0.1,
-            "maxOutputTokens": 2048
-        }
+        "generationConfig": generation_config
     }
-
-    # Enable structured JSON responses when requested.
-    if json_mode:
-
-        payload["generationConfig"][
-            "responseMimeType"
-        ] = "application/json"
 
     if system_instruction:
 
         payload["systemInstruction"] = {
             "parts": [
-                {"text": system_instruction}
+                {
+                    "text": system_instruction
+                }
             ]
         }
 
-    try:
+    # Send request with bounded retries.
 
-        response = requests.post(
-            url,
-            headers=headers,
-            json=payload,
-            timeout=GEMINI_TIMEOUT_SECONDS
-        )
+    response = post_with_retry(
+        url,
+        headers,
+        payload
+    )
 
-    except requests.Timeout:
-
-        raise GeminiError(
-            "Gemini request timed out."
-        ) from None
-
-    except requests.RequestException:
-
-        raise GeminiError(
-            "Unable to connect to Gemini API."
-        ) from None
+    # Handle unsuccessful HTTP responses.
 
     if response.status_code == 429:
 
@@ -97,10 +198,16 @@ def generate_text(
             "Gemini API quota or rate limit exceeded."
         )
 
-    if response.status_code in (401, 403):
+    if response.status_code == 401:
 
         raise GeminiError(
-            "Gemini authentication or permission error."
+            "Gemini API authentication failed."
+        )
+
+    if response.status_code == 403:
+
+        raise GeminiError(
+            "Gemini API permission denied."
         )
 
     if response.status_code == 404:
@@ -116,11 +223,13 @@ def generate_text(
             f"{response.status_code}."
         )
 
+    # Parse Gemini response.
+
     try:
 
-        result = response.json()
+        data = response.json()
 
-        candidates = result.get("candidates", [])
+        candidates = data.get("candidates", [])
 
         if not candidates:
 
@@ -130,32 +239,45 @@ def generate_text(
 
         candidate = candidates[0]
 
-        if candidate.get("finishReason") != "STOP":
+        finish_reason = candidate.get(
+            "finishReason"
+        )
+
+        if finish_reason != "STOP":
 
             raise GeminiError(
                 "Gemini response was incomplete or blocked."
             )
 
-        parts = candidate.get(
-            "content", {}
-        ).get("parts", [])
+        content = candidate.get("content", {})
 
-        text = "\n".join(
+        parts = content.get("parts", [])
+
+        text_parts = [
             part["text"]
             for part in parts
-            if isinstance(part.get("text"), str)
+            if isinstance(part, dict)
+            and isinstance(part.get("text"), str)
             and not part.get("thought", False)
-        ).strip()
+        ]
 
-        if not text:
+        result = "\n".join(text_parts).strip()
+
+        if not result:
 
             raise GeminiError(
                 "Gemini returned an empty response."
             )
 
-        return text
+        return result
 
-    except (ValueError, TypeError, KeyError):
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        IndexError
+    ):
 
         raise GeminiError(
             "Unable to parse Gemini response."
