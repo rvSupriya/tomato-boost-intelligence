@@ -1,37 +1,134 @@
 {% extends "base.html" %}
 
-{% block title %}
-{{ page_name }} | Tomato Boost Intelligence
+{% block title %}AI Analyst | Tomato Boost Intelligence{% endblock %}
+
+{% block head %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 {% endblock %}
 
 {% block content %}
 
-<div class="page-heading">
+<section class="ai-workspace">
 
-    <div class="eyebrow">TOMATO BOOST INTELLIGENCE</div>
+    <div class="ai-header">
+        <div>
+            <span class="ai-eyebrow">GENERATIVE AI ANALYTICS</span>
 
-    <h1>{{ page_name }}</h1>
+            <h1>AI Analyst</h1>
 
-    <p>{{ description }}</p>
+            <p>
+                Ask business questions in natural language.
+                Explore marketplace performance, advertising
+                effectiveness and root cause intelligence.
+            </p>
+        </div>
 
-</div>
+        <button id="ai-clear" class="ai-secondary-button">
+            Clear conversation
+        </button>
+    </div>
 
-<section class="panel placeholder-panel">
+    <div class="ai-status">
+        <span class="ai-status-dot"></span>
+        Read-only analytics
+        <span>·</span>
+        Gemini + DuckDB
+        <span>·</span>
+        Apr 6 – Oct 4, 2026
+    </div>
 
-    <div class="workspace-icon">▥</div>
+    <section id="ai-welcome" class="ai-welcome">
 
-    <h2>Workspace under development</h2>
+        <h2>What would you like to explore?</h2>
 
-    <p>
-        The application layout is ready.
-        Interactive analytical components will appear here
-        as they are implemented.
-    </p>
+        <p>Select a suggested question or ask your own.</p>
 
-    <a href="/" class="button button-primary">
-        Back to overview
-    </a>
+        <div class="ai-suggestions">
+
+            <button class="ai-suggestion"
+                data-question="What is the total marketplace GMV?">
+                <strong>Marketplace performance</strong>
+                <span>What is the total marketplace GMV?</span>
+            </button>
+
+            <button class="ai-suggestion"
+                data-question="Compare total GMV across all cities using a bar chart">
+                <strong>City comparison</strong>
+                <span>Compare GMV across all cities.</span>
+            </button>
+
+            <button class="ai-suggestion"
+                data-question="Which city has the highest advertising CTR?">
+                <strong>Advertising efficiency</strong>
+                <span>Which city has the highest CTR?</span>
+            </button>
+
+            <button class="ai-suggestion"
+                data-question="Show weekly GMV trends using a line chart">
+                <strong>Performance trends</strong>
+                <span>Show weekly GMV trends.</span>
+            </button>
+
+            <button class="ai-suggestion"
+                data-question="What is the incremental ROAS of Boost?">
+                <strong>Causal intelligence</strong>
+                <span>Is Boost advertising incremental?</span>
+            </button>
+
+            <button class="ai-suggestion"
+                data-question="Why did Kolkata GMV decline in Week 21?">
+                <strong>Root cause intelligence</strong>
+                <span>Why did Kolkata GMV decline?</span>
+            </button>
+
+        </div>
+
+    </section>
+
+    <div id="ai-conversation"
+         class="ai-conversation"
+         role="log"
+         aria-live="polite">
+    </div>
+
+    <div class="ai-composer">
+
+        <form id="ai-form">
+
+            <textarea
+                id="ai-question"
+                placeholder="Ask a question about marketplace performance..."
+                maxlength="1500"
+                rows="2"
+                aria-label="Your analytical question"
+                required
+            ></textarea>
+
+            <button id="ai-submit"
+                    type="submit"
+                    class="ai-send-button">
+                Ask Analyst
+            </button>
+
+        </form>
+
+        <div class="ai-composer-footer">
+
+            <span>
+                AI-generated queries may be imperfect.
+                Review the SQL and analytical assumptions.
+            </span>
+
+            <span id="ai-character-count">0 / 1500</span>
+
+        </div>
+
+    </div>
 
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/analyst.js"></script>
 {% endblock %}
