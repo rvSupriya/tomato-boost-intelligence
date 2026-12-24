@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}
+Overview | Tomato Boost Intelligence
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="eyebrow">
+        RESTAURANT ADVERTISING INTELLIGENCE
+    </div>
+
+    <h1>
+        Is restaurant advertising
+        actually incremental?
+    </h1>
+
+    <p>
+        Explore advertising performance, evaluate
+        incremental business impact, investigate anomalies
+        and ask business questions using natural language.
+    </p>
+
+    <div class="hero-actions">
+
+        <a href="/ads" class="button button-primary">
+            Explore Ads Dashboard
+        </a>
+
+        <a href="/analyst" class="button button-secondary">
+            AI Analyst
+        </a>
+
+    </div>
+
+</section>
+
+
+<section class="section">
+
+    <div class="section-heading">
+
+        <h2>Dataset overview</h2>
+
+        <p>Six months of restaurant marketplace activity.</p>
+
+    </div>
+
+    <div class="kpi-grid">
+
+        <article class="kpi-card">
+            <span class="kpi-label">Cities</span>
+            <strong class="kpi-value">9</strong>
+            <span class="kpi-detail">Early and late rollout groups</span>
+        </article>
+
+        <article class="kpi-card">
+            <span class="kpi-label">Restaurants</span>
+            <strong class="kpi-value">1,080</strong>
+            <span class="kpi-detail">Across multiple cuisines</span>
+        </article>
+
+        <article class="kpi-card">
+            <span class="kpi-label">Cleaned orders</span>
+            <strong class="kpi-value">811,935</strong>
+            <span class="kpi-detail">Validated order records</span>
+        </article>
+
+        <article class="kpi-card">
+            <span class="kpi-label">Total GMV</span>
+            <strong class="kpi-value">₹44.02 Cr</strong>
+            <span class="kpi-detail">Delivered orders only</span>
+        </article>
+
+    </div>
+
+</section>
+
+
+<section class="section">
+
+    <div class="section-heading">
+
+        <h2>Intelligence workspaces</h2>
+
+        <p>Select a workspace to explore the analysis.</p>
+
+    </div>
+
+    <div class="workspace-grid">
+
+        <a href="/ads" class="workspace-card">
+
+            <div class="workspace-icon">▥</div>
+
+            <h3>Ads Team Dashboard</h3>
+
+            <p>
+                Campaign performance, advertising returns,
+                city comparisons and incrementality estimates.
+            </p>
+
+            <span class="workspace-link">
+                Explore advertising →
+            </span>
+
+        </a>
+
+        <a href="/restaurant" class="workspace-card">
+
+            <div class="workspace-icon">▣</div>
+
+            <h3>Restaurant Dashboard</h3>
+
+            <p>
+                Individual restaurant sales, conversion,
+                advertising efficiency and peer benchmarks.
+            </p>
+
+            <span class="workspace-link">
+                Explore restaurants →
+            </span>
+
+        </a>
+
+        <a href="/incidents" class="workspace-card">
+
+            <div class="workspace-icon">◎</div>
+
+            <h3>Root Cause Intelligence</h3>
+
+            <p>
+                Investigate the Kolkata Week-21 anomaly,
+                payment failures and potential financial impact.
+            </p>
+
+            <span class="workspace-link">
+                Investigate anomaly →
+            </span>
+
+        </a>
+
+        <a href="/analyst" class="workspace-card">
+
+            <div class="workspace-icon">✧</div>
+
+            <h3>AI Analyst</h3>
+
+            <p>
+                Ask business questions and inspect
+                data-grounded answers and SQL queries.
+            </p>
+
+            <span class="workspace-link">
+                Open AI analyst →
+            </span>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<section class="panel">
+
+    <h2>Analytical approach</h2>
+
+    <div class="methodology-grid">
+
+        <div>
+            <h3>Reliable data</h3>
+            <p>
+                Validated analytical models and consistent
+                business metric definitions.
+            </p>
+        </div>
+
+        <div>
+            <h3>Causal evaluation</h3>
+            <p>
+                Difference-in-Differences with robustness
+                checks and explicit uncertainty.
+            </p>
+        </div>
+
+        <div>
+            <h3>Transparent findings</h3>
+            <p>
+                Clear separation of attributed performance,
+                estimated causal effects and observational evidence.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

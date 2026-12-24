@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}Tomato Boost Intelligence{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='/css/styles.css') }}">
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <aside class="sidebar" id="sidebar">
+
+            <a href="/" class="brand">
+
+                <div class="brand-icon">T</div>
+
+                <div>
+                    <div class="brand-name">Tomato Boost</div>
+                    <div class="brand-subtitle">Intelligence</div>
+                </div>
+
+            </a>
+
+            <div class="nav-label">WORKSPACE</div>
+
+            <nav class="navigation">
+
+                <a href="/"
+                   class="nav-link {{ 'active' if active_page == 'home' else '' }}">
+                    <span class="nav-icon">⌂</span>
+                    Overview
+                </a>
+
+                <a href="/ads"
+                   class="nav-link {{ 'active' if active_page == 'ads' else '' }}">
+                    <span class="nav-icon">▥</span>
+                    Ads Team
+                </a>
+
+                <a href="/restaurant"
+                   class="nav-link {{ 'active' if active_page == 'restaurant' else '' }}">
+                    <span class="nav-icon">▣</span>
+                    Restaurants
+                </a>
+
+                <a href="/incidents"
+                   class="nav-link {{ 'active' if active_page == 'incidents' else '' }}">
+                    <span class="nav-icon">◎</span>
+                    Root Cause
+                </a>
+
+                <a href="/analyst"
+                   class="nav-link {{ 'active' if active_page == 'analyst' else '' }}">
+                    <span class="nav-icon">✧</span>
+                    AI Analyst
+                </a>
+
+            </nav>
+
+            <div class="nav-label">RESOURCES</div>
+
+            <nav class="navigation">
+
+                <a href="/docs"
+                   target="_blank"
+                   rel="noopener"
+                   class="nav-link">
+                    <span class="nav-icon">⌘</span>
+                    API Documentation
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+
+                <div class="competition-label">
+                    INDIA AI OPEN 2026
+                </div>
+
+                <div class="sidebar-description">
+                    Data Analyst · Gen AI · Scale
+                </div>
+
+                <div class="version-label">
+                    Version {{ app_version }}
+                </div>
+
+            </div>
+
+        </aside>
+
+        <main class="main-area">
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button class="menu-button"
+                            id="menu-button"
+                            aria-label="Toggle navigation"
+                            aria-controls="sidebar"
+                            aria-expanded="false">
+                        ☰
+                    </button>
+
+                    <span class="breadcrumb">
+                        Workspace / {{ page_name }}
+                    </span>
+
+                </div>
+
+                <div class="system-status"
+                     id="system-status"
+                     role="status">
+
+                    <span class="status-dot"></span>
+                    Checking system
+
+                </div>
+
+            </header>
+
+            <div class="page-content">
+
+                {% block content %}{% endblock %}
+
+            </div>
+
+            <footer class="main-footer">
+
+                Tomato Boost Intelligence ·
+                Dataset: Apr 6 – Oct 4, 2026
+
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', path='/js/common.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

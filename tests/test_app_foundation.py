@@ -39,7 +39,7 @@ def test_database_exists():
 
 def test_application_home(client):
 
-    response = client.get("/")
+    response = client.get("/api/info")
 
     assert response.status_code == 200
 
@@ -48,14 +48,14 @@ def test_application_home(client):
 
 def test_application_status(client):
 
-    response = client.get("/")
+    response = client.get("/api/info")
 
     assert response.json()["status"] == "running"
 
 
 def test_data_period(client):
 
-    response = client.get("/")
+    response = client.get("/api/info")
 
     period = response.json()["data_period"]
 
@@ -141,7 +141,7 @@ def test_openapi_schema(client):
 
     schema = response.json()
 
-    assert "/" in schema["paths"]
+    assert "/api/info" in schema["paths"]
 
     assert "/health" in schema["paths"]
 
