@@ -135,3 +135,128 @@ def test_null_scalar():
     assert answer["value"] is None
 
     assert "Not available" in answer["answer"]
+
+from app.services.answer_builder import extract_headline_value
+
+
+@pytest.mark.parametrize(
+    "question, columns, row, expected",
+    [
+        (
+            "What is Chennai's conventional ROAS?",
+            ["city", "conventional_roas"],
+            {
+                "city": "Chennai",
+                "conventional_roas": 2.9528
+            },
+            2.9528
+        ),
+        (
+            "Which city has the highest CTR?",
+            ["city", "ctr_pct"],
+            {
+                "city": "Ahmedabad",
+                "ctr_pct": 3.328
+            },
+            "Ahmedabad"
+        ),
+        (
+            "Which cuisine has the highest conversion rate?",
+            ["cuisine", "conversion_pct"],
+            {
+                "cuisine": "Pizza",
+                "conversion_pct": 5.935
+            },
+            "Pizza"
+        ),
+        (
+            "Which restaurant has the highest GMV?",
+            ["restaurant_name", "gmv_inr"],
+            {
+                "restaurant_name": "Example Restaurant",
+                "gmv_inr": 500000
+            },
+            "Example Restaurant"
+        ),
+        (
+            "What is the total GMV in Delhi?",
+            ["city", "total_gmv"],
+            {
+                "city": "Delhi",
+                "total_gmv": 48135211
+            },
+            48135211
+        ),
+        (
+            "Compare GMV and advertising spend",
+            ["gmv_inr", "eligible_spend_inr"],
+            {
+                "gmv_inr": 500000,
+                "eligible_spend_inr": 10000
+            },
+            None
+        ),
+        (
+            "What is the total GMV?",
+            ["total_gmv"],
+            {
+                "total_gmv": 440228493
+            },
+            440228493
+        ),
+        (
+            "Which city performed best?",
+            ["city", "launch_group", "gmv_inr"],
+            {
+                "city": "Delhi",
+                "launch_group": "late",
+                "gmv_inr": 500000
+            },
+            None
+        )
+    ]
+)
+def test_question_aware_headline(
+    question, columns, row, expected
+):
+
+    result = {
+        "columns": columns,
+        "rows": [row],
+        "row_count": 1,
+        "sql": "SELECT example"
+    }
+
+    assert extract_headline_value(
+        result,
+        question
+    ) == expected
+
+
+def test_multiple_rows_no_headline():
+
+    result = {
+        "columns": ["city", "gmv"],
+        "rows": [
+            {"city": "Delhi", "gmv": 100},
+            {"city": "Mumbai", "gmv": 200}
+        ]
+    }
+
+    assert extract_headline_value(
+        result,
+        "Compare cities"
+    ) is None
+
+
+def test_empty_rows_no_headline():
+
+    result = {
+        "columns": ["city"],
+        "rows": []
+    }
+
+    assert extract_headline_value(
+        result,
+        "Which city?"
+    ) is None

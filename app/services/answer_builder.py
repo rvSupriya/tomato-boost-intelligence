@@ -149,8 +149,57 @@ def format_value(column, value):
 
     return f"{value:,.2f}"
 
+def extract_headline_value(result, question=""):
 
-def build_answer(result):
+    rows = result["rows"]
+    columns = result["columns"]
+
+    if len(rows) != 1 or not columns:
+        return None
+
+    row = rows[0]
+
+    if len(columns) == 1:
+        return row[columns[0]]
+
+    normalized_question = question.strip().lower()
+
+    label_columns = [
+        column
+        for column in columns
+        if isinstance(row[column], str)
+    ]
+
+    numeric_columns = [
+        column
+        for column in columns
+        if isinstance(row[column], (int, float))
+        and not isinstance(row[column], bool)
+    ]
+
+    entity_question = normalized_question.startswith((
+        "which ",
+        "who ",
+        "what city ",
+        "what cuisine ",
+        "what restaurant ",
+        "what campaign ",
+        "what is the name "
+    ))
+
+    if entity_question:
+
+        if len(label_columns) == 1:
+            return row[label_columns[0]]
+
+        return None
+
+    if len(numeric_columns) == 1:
+        return row[numeric_columns[0]]
+
+    return None
+
+def build_answer(result, question=""):
 
     columns = result["columns"]
 
@@ -241,6 +290,6 @@ def build_answer(result):
 
     return {
         "answer": answer,
-        "value": None,
+        "value": extract_headline_value(result, question),
         "sql": sql
     }
