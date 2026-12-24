@@ -158,6 +158,8 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+.env.*
+!.env.example
 
 # Conda environments
 conda-meta/
@@ -274,3 +276,10 @@ outputs/rca_*.csv
 outputs/rca_*.png
 
 outputs/rca_incident_summary.json
+
+# Live AI evaluation outputs
+outputs/ai_evaluation_results.csv
+outputs/ai_evaluation_summary.json
+outputs/ai_evaluation_baseline.csv
+outputs/ai_evaluation_baseline_summary.json
+outputs/business_answers.csv
