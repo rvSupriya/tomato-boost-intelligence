@@ -2,6 +2,7 @@ import logging
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from app.routers.filters import router as filters_router
 
 from app.config import (
     APP_NAME,
@@ -26,7 +27,7 @@ app = FastAPI(
     )
 )
 
-
+app.include_router(filters_router)
 @app.get("/")
 def home():
 
