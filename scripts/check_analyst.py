@@ -1,5 +1,8 @@
 import sys
 import json
+from app.services.analytical_intelligence import (
+    AnalyticalIntelligenceError
+)
 
 from pathlib import Path
 
@@ -69,7 +72,8 @@ def main():
             GeminiError,
             QueryPlanningError,
             QueryExecutionError,
-            SQLSafetyError
+            SQLSafetyError,
+            AnalyticalIntelligenceError
         ) as error:
 
             print(f"Error: {error}")

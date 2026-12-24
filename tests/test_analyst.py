@@ -109,3 +109,41 @@ def test_non_sql_requests(
     executor.assert_not_called()
 
     approved_executor.assert_not_called()
+@pytest.mark.parametrize(
+    "intent, question, expected",
+    [
+        (
+            "causal",
+            "What is incremental ROAS?",
+            0.5762
+        ),
+        (
+            "rca",
+            "What was the payment failure rate?",
+            64.4681
+        )
+    ]
+)
+def test_analytical_intelligence_pipeline(
+    monkeypatch, intent, question, expected
+):
+
+    monkeypatch.setattr(
+        analyst,
+        "plan_question",
+        Mock(return_value={
+            "intent": intent,
+            "sql": "",
+            "message": "Analytical question.",
+            "chart_type": "none",
+            "query_id": ""
+        })
+    )
+
+    result = analyst.analyze_question(question)
+
+    assert result["value"] == (
+        pytest.approx(expected, abs=0.001)
+    )
+
+    assert result["sql"] == ""

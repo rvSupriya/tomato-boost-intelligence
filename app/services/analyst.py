@@ -11,6 +11,10 @@ from app.services.answer_builder import (
     build_answer
 )
 
+from app.services.analytical_intelligence import (
+    answer_analytical_question
+)
+
 
 def analyze_question(question):
 
@@ -30,16 +34,15 @@ def analyze_question(question):
             plan["query_id"]
         )
 
+    elif intent in ("causal", "rca"):
+
+        return answer_analytical_question(
+            intent, question
+        )
+
     else:
 
-        if intent in ("causal", "rca"):
-
-            message = (
-                "This question requires the validated "
-                "causal or root cause analysis service."
-            )
-
-        elif intent == "refusal":
+        if intent == "refusal":
 
             message = (
                 "I cannot perform this request. "
