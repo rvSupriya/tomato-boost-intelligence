@@ -1,5 +1,8 @@
+import os
+
 from pathlib import Path
 
+from dotenv import load_dotenv
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
@@ -29,3 +32,24 @@ DATA_START_DATE = "2026-04-06"
 DATA_END_DATE = "2026-10-04"
 
 CURRENCY = "INR"
+
+# Gemini API configuration
+
+load_dotenv(ROOT_DIR / ".env")
+
+GEMINI_API_KEY = os.getenv(
+    "GEMINI_API_KEY", ""
+).strip()
+
+GEMINI_MODEL = os.getenv(
+    "GEMINI_MODEL",
+    "gemini-3.5-flash-lite"
+).strip()
+
+GEMINI_TIMEOUT_SECONDS = int(
+    os.getenv("GEMINI_TIMEOUT_SECONDS", "60")
+)
+
+GEMINI_API_BASE_URL = (
+    "https://generativelanguage.googleapis.com/v1beta"
+)
