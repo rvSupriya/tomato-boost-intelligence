@@ -1,35 +1,27 @@
 import sys
 import json
-from app.services.analytical_intelligence import (
-    AnalyticalIntelligenceError
-)
-
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
-sys.path.insert(0, str(ROOT))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
-from app.services.analyst import (
-    analyze_question
+from app.services.analytical_intelligence import (
+    AnalyticalIntelligenceError
 )
+
+from app.services.analyst import analyze_question
 
 from app.services.gemini import GeminiError
 
-from app.services.query_planner import (
-    QueryPlanningError
-)
+from app.services.query_planner import QueryPlanningError
 
-from app.services.query_executor import (
-    QueryExecutionError
-)
+from app.services.query_executor import QueryExecutionError
 
-from app.services.sql_safety import (
-    SQLSafetyError
-)
-
+from app.services.sql_safety import SQLSafetyError
 
 def main():
 
