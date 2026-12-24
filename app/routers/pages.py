@@ -67,12 +67,11 @@ def restaurant_page(request: Request):
 
     return render_page(
         request,
-        "workspace.html",
+        "restaurant.html",
         "Restaurant Dashboard",
         "restaurant",
         "Restaurant performance and peer benchmarking."
-    )
-
+)
 
 @router.get("/incidents", response_class=HTMLResponse)
 def incidents_page(request: Request):

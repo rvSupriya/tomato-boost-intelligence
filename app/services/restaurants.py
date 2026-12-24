@@ -359,3 +359,31 @@ def get_restaurant_peers(
             "do not establish causal advertising effects."
         )
     }
+def get_restaurant_options():
+
+    with database_connection() as con:
+
+        rows = con.execute("""
+            SELECT
+                restaurant_id,
+                restaurant_name,
+                city,
+                cuisine
+
+            FROM analytics.dim_restaurant
+
+            ORDER BY city, restaurant_name, restaurant_id
+        """).fetchall()
+
+    return {
+        "count": len(rows),
+        "data": [
+            {
+                "restaurant_id": row[0],
+                "restaurant_name": row[1],
+                "city": row[2],
+                "cuisine": row[3]
+            }
+            for row in rows
+        ]
+    }

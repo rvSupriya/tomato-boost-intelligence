@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException
+from app.services.restaurants import get_restaurant_options
 
 from app.config import (
     DATA_START_DATE,
@@ -16,6 +17,11 @@ router = APIRouter(
     prefix="/api/restaurants",
     tags=["Restaurant Dashboard"]
 )
+
+@router.get("/options")
+def restaurant_options():
+
+    return get_restaurant_options()
 
 
 @router.get("/{restaurant_id}/overview")

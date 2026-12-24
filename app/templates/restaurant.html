@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}
+Restaurants | Tomato Boost Intelligence
+{% endblock %}
+
+{% block head %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div class="eyebrow">RESTAURANT WORKSPACE</div>
+
+    <h1>Restaurant Intelligence</h1>
+
+    <p>
+        Understand restaurant sales, advertising performance
+        and competitive benchmarks.
+    </p>
+
+</div>
+
+<section class="panel section">
+
+    <form id="restaurant-filters" class="filter-grid">
+
+        <div class="filter-field">
+            <label for="restaurant-id">Restaurant</label>
+            <select id="restaurant-id" required></select>
+        </div>
+
+        <div class="filter-field">
+            <label for="start-date">Start date</label>
+            <input type="date" id="start-date" required>
+        </div>
+
+        <div class="filter-field">
+            <label for="end-date">End date</label>
+            <input type="date" id="end-date" required>
+        </div>
+
+        <div class="filter-actions">
+
+            <button type="submit"
+                    id="apply-filters"
+                    class="button button-primary">
+                Apply filters
+            </button>
+
+            <button type="button"
+                    id="reset-filters"
+                    class="button button-outline">
+                Reset
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+<div id="restaurant-status"
+     class="dashboard-status"
+     role="status">
+    Loading restaurant data...
+</div>
+
+<section class="panel section">
+
+    <div class="eyebrow">SELECTED RESTAURANT</div>
+
+    <h2 id="restaurant-name">Loading...</h2>
+
+    <p id="restaurant-profile"></p>
+
+    <div id="restaurant-activity"
+         class="profile-details"></div>
+
+</section>
+
+<section class="section">
+
+    <div class="section-heading">
+        <h2>Performance overview</h2>
+        <p id="restaurant-period"></p>
+    </div>
+
+    <div id="restaurant-kpis" class="kpi-grid"></div>
+
+</section>
+
+<section class="section">
+
+    <div class="section-heading">
+
+        <h2>Sales and advertising trends</h2>
+
+        <p>Daily performance for the selected period.</p>
+
+    </div>
+
+    <div class="chart-grid">
+
+        <article class="panel chart-wide">
+            <h3>Daily restaurant GMV</h3>
+            <div id="restaurant-gmv-chart" class="chart"></div>
+        </article>
+
+        <article class="panel chart-wide">
+            <h3>Daily ad spend and attributed GMV</h3>
+            <div id="restaurant-ads-chart" class="chart"></div>
+        </article>
+
+        <article class="panel">
+            <h3>Order outcomes</h3>
+            <div id="order-outcomes-chart" class="chart"></div>
+        </article>
+
+        <article class="panel">
+            <h3>Advertising conversion funnel</h3>
+            <div id="restaurant-funnel-chart" class="chart"></div>
+        </article>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <div class="section-heading">
+
+        <h2>Peer benchmarking</h2>
+
+        <p id="peer-description"></p>
+
+    </div>
+
+    <div id="peer-kpis" class="kpi-grid"></div>
+
+    <div class="chart-grid causal-grid">
+
+        <article class="panel">
+            <h3>Average daily GMV comparison</h3>
+            <div id="peer-gmv-chart" class="chart"></div>
+        </article>
+
+        <article class="panel">
+            <h3>Conventional ROAS comparison</h3>
+            <div id="peer-roas-chart" class="chart"></div>
+        </article>
+
+    </div>
+
+    <div class="notice">
+
+        <strong>Interpretation</strong>
+
+        <p>
+            Peer benchmarks compare restaurants in the same
+            city and cuisine category. Differences do not
+            establish causal advertising effects.
+            Restaurant-level incrementality has not been estimated.
+        </p>
+
+    </div>
+
+</section>
+
+<section class="panel section">
+
+    <h2>Metric definitions</h2>
+
+    <div class="methodology-grid">
+
+        <div>
+            <h3>Sales performance</h3>
+            <p>
+                GMV includes delivered orders and is
+                measured using order date.
+            </p>
+        </div>
+
+        <div>
+            <h3>Advertising performance</h3>
+            <p>
+                Attribution uses a 24-hour last-click window.
+                Advertising metrics are grouped by click date.
+            </p>
+        </div>
+
+        <div>
+            <h3>Peer performance</h3>
+            <p>
+                Daily GMV accounts for onboarded days.
+                Peer ROAS is pooled attributed GMV divided
+                by pooled eligible spend.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/restaurant.js') }}"></script>
+{% endblock %}
