@@ -12,7 +12,11 @@ class GeminiError(RuntimeError):
     pass
 
 
-def generate_text(prompt, system_instruction=None):
+def generate_text(
+    prompt,
+    system_instruction=None,
+    json_mode=False
+):
 
     if not GEMINI_API_KEY:
 
@@ -50,6 +54,13 @@ def generate_text(prompt, system_instruction=None):
             "maxOutputTokens": 2048
         }
     }
+
+    # Enable structured JSON responses when requested.
+    if json_mode:
+
+        payload["generationConfig"][
+            "responseMimeType"
+        ] = "application/json"
 
     if system_instruction:
 

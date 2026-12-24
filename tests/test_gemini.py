@@ -307,3 +307,39 @@ def test_invalid_json(monkeypatch):
     ):
 
         gemini.generate_text("Test prompt")
+
+def test_json_response_mode(monkeypatch):
+
+    post = mock_response(
+        monkeypatch,
+        body=successful_body('{"status": "ok"}')
+    )
+
+    gemini.generate_text(
+        "Return JSON",
+        json_mode=True
+    )
+
+    config = post.call_args.kwargs[
+        "json"
+    ]["generationConfig"]
+
+    assert config["responseMimeType"] == (
+        "application/json"
+    )
+
+
+def test_default_text_response_mode(monkeypatch):
+
+    post = mock_response(
+        monkeypatch,
+        body=successful_body()
+    )
+
+    gemini.generate_text("Return text")
+
+    config = post.call_args.kwargs[
+        "json"
+    ]["generationConfig"]
+
+    assert "responseMimeType" not in config
