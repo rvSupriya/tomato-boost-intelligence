@@ -1,3 +1,4 @@
+from typing import Any, Dict, List
 import logging
 
 from typing import Union, Optional
@@ -13,7 +14,10 @@ from pydantic import (
     StrictBool
 )
 
-from app.services.analyst import analyze_question
+from app.services.analyst import (
+    analyze_question,
+    analyze_question_details
+)
 
 from app.services.gemini import GeminiError
 
@@ -69,13 +73,20 @@ class AskResponse(BaseModel):
 
     sql: str
 
+class AskDetailsResponse(AskResponse):
 
-@router.post(
-    "/ask",
-    response_model=AskResponse,
-    summary="Ask the AI Analyst"
-)
-def ask_question(request: AskRequest):
+    intent: str
+
+    chart_type: str
+
+    columns: List[str]
+
+    rows: List[Dict[str, Any]]
+
+    row_count: int
+
+
+def handle_question(request, service):
 
     question = request.question.strip()
 
@@ -88,7 +99,7 @@ def ask_question(request: AskRequest):
 
     try:
 
-        return analyze_question(question)
+        return service(question)
 
     except QueryPlanningError:
 
@@ -108,7 +119,12 @@ def ask_question(request: AskRequest):
                 "the SQL safety requirements."
             ),
             "value": None,
-            "sql": ""
+            "sql": "",
+            "intent": "refusal",
+            "chart_type": "none",
+            "columns": [],
+            "rows": [],
+            "row_count": 0
         }
 
     except GeminiError:
@@ -163,3 +179,29 @@ def ask_question(request: AskRequest):
             status_code=500,
             detail="An unexpected analytical error occurred."
         ) from None
+
+
+@router.post(
+    "/ask",
+    response_model=AskResponse,
+    summary="Ask the AI Analyst"
+)
+def ask_question(request: AskRequest):
+
+    return handle_question(
+        request,
+        analyze_question
+    )
+
+
+@router.post(
+    "/ask/details",
+    response_model=AskDetailsResponse,
+    summary="Ask with detailed analytical results"
+)
+def ask_question_details(request: AskRequest):
+
+    return handle_question(
+        request,
+        analyze_question_details
+    )

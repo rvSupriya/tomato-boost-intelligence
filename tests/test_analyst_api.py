@@ -307,3 +307,123 @@ def test_analyst_page_still_available():
     response = client.get("/analyst")
 
     assert response.status_code == 200
+
+def test_detailed_ask(monkeypatch):
+
+    result = {
+        "answer": "GMV by city.",
+        "value": None,
+        "sql": (
+            "SELECT city, SUM(gmv_inr) AS gmv "
+            "FROM analytics.mart_city_daily "
+            "GROUP BY city"
+        ),
+        "intent": "sql",
+        "chart_type": "bar",
+        "columns": ["city", "gmv"],
+        "rows": [
+            {
+                "city": "Bengaluru",
+                "gmv": 100
+            },
+            {
+                "city": "Chennai",
+                "gmv": 200
+            }
+        ],
+        "row_count": 2
+    }
+
+    service = Mock(return_value=result)
+
+    monkeypatch.setattr(
+        router_module,
+        "analyze_question_details",
+        service
+    )
+
+    response = client.post(
+        "/api/ask/details",
+        json={"question": "Compare GMV by city"}
+    )
+
+    assert response.status_code == 200
+
+    assert response.json() == result
+
+    service.assert_called_once_with(
+        "Compare GMV by city"
+    )
+
+
+def test_detailed_refusal(monkeypatch):
+
+    monkeypatch.setattr(
+        router_module,
+        "analyze_question_details",
+        Mock(
+            side_effect=SQLSafetyError(
+                "Unsafe query"
+            )
+        )
+    )
+
+    response = client.post(
+        "/api/ask/details",
+        json={"question": "Delete all orders"}
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["intent"] == "refusal"
+
+    assert data["sql"] == ""
+
+    assert data["value"] is None
+
+    assert data["rows"] == []
+
+    assert data["row_count"] == 0
+
+    assert data["chart_type"] == "none"
+
+
+def test_detailed_invalid_question():
+
+    response = client.post(
+        "/api/ask/details",
+        json={"question": "   "}
+    )
+
+    assert response.status_code == 422
+
+
+def test_original_contract_preserved(monkeypatch):
+
+    mock_analyst(
+        monkeypatch,
+        {
+            "answer": "Total GMV.",
+            "value": 440228493,
+            "sql": "SELECT SUM(gmv_inr)",
+            "columns": ["gmv"],
+            "rows": [{"gmv": 440228493}],
+            "chart_type": "none"
+        }
+    )
+
+    response = client.post(
+        "/api/ask",
+        json={"question": "What is total GMV?"}
+    )
+
+    assert response.status_code == 200
+
+    assert set(response.json()) == {
+        "answer",
+        "value",
+        "sql"
+    }
+
