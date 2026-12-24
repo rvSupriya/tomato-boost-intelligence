@@ -6,7 +6,7 @@ from decimal import Decimal
 
 import duckdb
 
-from app.config import DATABASE_PATH
+from app.services.database import get_connection
 
 from app.services.sql_safety import (
     validate_sql,
@@ -67,19 +67,7 @@ def normalize_value(value):
 
 def open_connection():
 
-    return duckdb.connect(
-        str(DATABASE_PATH),
-        read_only=True,
-        config={
-            "memory_limit": "1GB",
-            "threads": "2",
-            "enable_external_access": "false",
-            "autoload_known_extensions": "false",
-            "autoinstall_known_extensions": "false",
-            "preserve_insertion_order": "false"
-        }
-    )
-
+    return get_connection(read_only=True)
 
 def execute_read_only(sql):
 

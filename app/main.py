@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import STATIC_DIR
 from app.routers.pages import router as pages_router
 from app.routers import rca
+from app.routers import analyst
 
 from app.config import (
     APP_NAME,
@@ -37,6 +38,7 @@ app.include_router(rca.router)
 app.include_router(filters_router)
 app.include_router(ads_router)
 app.include_router(restaurants_router)
+app.include_router(analyst.router)
 app.mount(
     "/static",
     StaticFiles(directory=str(STATIC_DIR)),

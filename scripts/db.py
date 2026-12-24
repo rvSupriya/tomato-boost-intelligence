@@ -16,18 +16,29 @@ TEMP_DIR.mkdir(parents=True, exist_ok=True)
 
 def get_connection(read_only=False):
 
-    con = duckdb.connect(
+    config = {
+        "memory_limit": "1GB",
+        "threads": "2",
+        "preserve_insertion_order": "false"
+    }
+
+    if read_only:
+
+        config.update({
+            "enable_external_access": "false",
+            "autoload_known_extensions": "false",
+            "autoinstall_known_extensions": "false"
+        })
+
+    else:
+
+        config["temp_directory"] = str(TEMP_DIR)
+
+    return duckdb.connect(
         str(DB_PATH),
         read_only=read_only,
-        config={
-            "memory_limit": "1GB",
-            "threads": "2",
-            "temp_directory": str(TEMP_DIR),
-            "preserve_insertion_order": "false"
-        }
-    )
-
-    return con
+        config=config
+)
 
 
 if __name__ == "__main__":
