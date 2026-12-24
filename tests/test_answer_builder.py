@@ -260,3 +260,69 @@ def test_empty_rows_no_headline():
         result,
         "Which city?"
     ) is None
+@pytest.mark.parametrize(
+    "question, row, expected",
+    [
+        (
+            "Which city has the highest advertising CTR?",
+            {
+                "city": "Ahmedabad",
+                "click_through_rate": 3.328
+            },
+            "Ahmedabad"
+        ),
+        (
+            "Which cuisine has the highest conversion rate?",
+            {
+                "cuisine": "Pizza",
+                "click_conversion_rate": 5.935
+            },
+            "Pizza"
+        ),
+        (
+            "What is Chennai's conventional ROAS?",
+            {
+                "city": "Chennai",
+                "conventional_roas": 2.9528
+            },
+            2.9528
+        ),
+        (
+            "Which city has the lowest GMV?",
+            {
+                "city": "Example City",
+                "total_gmv_inr": 100000
+            },
+            "Example City"
+        ),
+        (
+            "What is the total GMV in Example City?",
+            {
+                "city": "Example City",
+                "total_gmv_inr": 100000
+            },
+            100000
+        )
+    ]
+)
+def test_build_answer_question_aware_headline(
+    question,
+    row,
+    expected
+):
+
+    result = {
+        "columns": list(row.keys()),
+        "rows": [row],
+        "row_count": 1,
+        "sql": "SELECT test_result"
+    }
+
+    response = build_answer(
+        result,
+        question=question
+    )
+
+    assert response["value"] == expected
+
+    assert response["sql"] == result["sql"]

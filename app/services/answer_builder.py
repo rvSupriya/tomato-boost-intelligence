@@ -207,6 +207,8 @@ def build_answer(result, question=""):
 
     sql = result["sql"]
 
+    # No matching records.
+
     if not rows:
 
         return {
@@ -219,6 +221,8 @@ def build_answer(result, question=""):
         }
 
     first_row = rows[0]
+
+    # Single row and single column.
 
     if len(rows) == 1 and len(columns) == 1:
 
@@ -237,6 +241,8 @@ def build_answer(result, question=""):
             "value": value,
             "sql": sql
         }
+
+    # Single row with multiple columns.
 
     if len(rows) == 1:
 
@@ -257,9 +263,15 @@ def build_answer(result, question=""):
 
         return {
             "answer": "; ".join(parts) + ".",
-            "value": None,
+            "value": (
+                extract_headline_value(result, question)
+                if question.strip()
+                else None
+            ),
             "sql": sql
         }
+
+    # Multiple rows.
 
     preview = []
 
@@ -290,6 +302,6 @@ def build_answer(result, question=""):
 
     return {
         "answer": answer,
-        "value": extract_headline_value(result, question),
+        "value": None,
         "sql": sql
     }
