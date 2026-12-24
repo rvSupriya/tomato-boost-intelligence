@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}
+Root Cause | Tomato Boost Intelligence
+{% endblock %}
+
+{% block head %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div class="eyebrow">ROOT CAUSE INTELLIGENCE</div>
+
+    <h1>What happened in Kolkata?</h1>
+
+    <p>
+        Investigating the Week-21 GMV decline,
+        payment failures and potential financial impact.
+    </p>
+
+</div>
+
+<div id="rca-status"
+     class="dashboard-status"
+     role="status">
+
+    Loading investigation results...
+
+</div>
+
+<section class="panel section">
+
+    <div class="eyebrow">INCIDENT SUMMARY</div>
+
+    <h2>Kolkata · Week 21</h2>
+
+    <p>August 24–30, 2026</p>
+
+    <div class="notice">
+
+        <strong>Evidence assessment</strong>
+
+        <p>
+            Strong observational evidence links the decline
+            to payment failures concentrated in a specific
+            Android app version and payment method.
+            The underlying technical defect is not verified.
+        </p>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <div id="rca-kpis" class="kpi-grid"></div>
+
+</section>
+
+<section class="section">
+
+    <div class="section-heading">
+
+        <h2>01. Detect the anomaly</h2>
+
+        <p>
+            Compare daily GMV and payment failure rates
+            before, during and after the incident.
+        </p>
+
+    </div>
+
+    <div class="chart-grid">
+
+        <article class="panel chart-wide">
+
+            <h3>Daily Kolkata GMV</h3>
+
+            <div id="rca-gmv-chart" class="chart"></div>
+
+        </article>
+
+        <article class="panel chart-wide">
+
+            <h3>Daily payment failure rate</h3>
+
+            <div id="rca-failure-chart" class="chart"></div>
+
+        </article>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <div class="section-heading">
+
+        <h2>02. Explain the decline</h2>
+
+        <p>
+            Shapley decomposition separates the contribution
+            of traffic, order attempts, order success and
+            average order value.
+        </p>
+
+    </div>
+
+    <article class="panel">
+
+        <h3>GMV change by contributing factor</h3>
+
+        <div id="rca-waterfall-chart" class="chart"></div>
+
+    </article>
+
+    <div class="notice">
+
+        <strong>Accounting decomposition</strong>
+
+        <p>
+            The contributions reconcile to the observed
+            GMV decline. They are not independent causal
+            effect estimates.
+        </p>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <div class="section-heading">
+
+        <h2>03. Isolate the affected segment</h2>
+
+        <p>
+            Compare the suspect payment segment against
+            its historical benchmark.
+        </p>
+
+    </div>
+
+    <article class="panel section">
+
+        <div class="eyebrow">SUSPECT SEGMENT</div>
+
+        <h2 id="rca-segment-name"></h2>
+
+        <div id="rca-segment-kpis"
+             class="kpi-grid"></div>
+
+    </article>
+
+    <div class="chart-grid">
+
+        <article class="panel">
+
+            <h3>Observed versus benchmark failure rate</h3>
+
+            <div id="rca-benchmark-chart"
+                 class="chart"></div>
+
+        </article>
+
+        <article class="panel">
+
+            <h3>Segment evidence</h3>
+
+            <div id="rca-evidence"></div>
+
+        </article>
+
+    </div>
+
+</section>
+
+<section class="panel section">
+
+    <h2>04. Evaluate alternative explanations</h2>
+
+    <p>
+        Compare payment failure rates across other
+        app versions, payment methods and platforms.
+    </p>
+
+    <div id="rca-controls-table"
+         class="table-container"></div>
+
+    <p class="small-note">
+
+        These comparisons support the investigation,
+        but cannot independently establish the technical cause.
+
+    </p>
+
+</section>
+
+<section class="section">
+
+    <div class="section-heading">
+
+        <h2>05. Estimate financial impact</h2>
+
+        <p>
+            Potential recovered GMV under different
+            recovery assumptions.
+        </p>
+
+    </div>
+
+    <div id="rca-impact-kpis" class="kpi-grid"></div>
+
+    <article class="panel section">
+
+        <h3>Potential GMV recovery scenarios</h3>
+
+        <div id="rca-impact-chart" class="chart"></div>
+
+        <p class="small-note">
+            Estimates use benchmark excess payment failures
+            and historical average order value.
+            They are not guaranteed recovered revenue or profit.
+        </p>
+
+    </article>
+
+</section>
+
+<section class="panel section">
+
+    <h2>06. Recommended actions</h2>
+
+    <div class="methodology-grid">
+
+        <div>
+
+            <h3>Immediate investigation</h3>
+
+            <p>
+                Review Android 7.4.0 UPI payment telemetry,
+                gateway responses and release changes.
+            </p>
+
+        </div>
+
+        <div>
+
+            <h3>Operational mitigation</h3>
+
+            <p>
+                Evaluate a controlled rollback or payment
+                fallback if engineering confirms the defect.
+            </p>
+
+        </div>
+
+        <div>
+
+            <h3>Prevent recurrence</h3>
+
+            <p>
+                Monitor payment failure rates by city,
+                platform, app version and payment method.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="notice section">
+
+    <strong>Investigation limitations</strong>
+
+    <div id="rca-limitations"></div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/rca.js') }}"></script>
+{% endblock %}

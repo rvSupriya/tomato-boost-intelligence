@@ -8,6 +8,7 @@ from app.routers.restaurants import router as restaurants_router
 from fastapi.staticfiles import StaticFiles
 from app.config import STATIC_DIR
 from app.routers.pages import router as pages_router
+from app.routers import rca
 
 from app.config import (
     APP_NAME,
@@ -32,6 +33,7 @@ app = FastAPI(
     )
 )
 
+app.include_router(rca.router)
 app.include_router(filters_router)
 app.include_router(ads_router)
 app.include_router(restaurants_router)

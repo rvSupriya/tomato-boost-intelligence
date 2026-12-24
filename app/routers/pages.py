@@ -78,10 +78,10 @@ def incidents_page(request: Request):
 
     return render_page(
         request,
-        "workspace.html",
+        "rca.html",
         "Root Cause Intelligence",
         "incidents",
-        "Investigate the Kolkata Week-21 GMV anomaly."
+        "Investigating the Kolkata Week-21 GMV decline."
     )
 
 
