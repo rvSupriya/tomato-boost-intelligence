@@ -22,6 +22,11 @@ MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024
 
 CHUNK_SIZE = 64 * 1024
 
+APPROVED_GITHUB_PATH = (
+    "/repos/rvSupriya/tomato-production-assets"
+    "/contents/tomato_production_bundle.zip"
+)
+
 
 def calculate_sha256(file_path):
 
@@ -45,6 +50,10 @@ def validate_configuration():
         "PRODUCTION_BUNDLE_URL", ""
     ).strip()
 
+    token = os.getenv(
+        "PRODUCTION_BUNDLE_TOKEN", ""
+    ).strip()
+
     expected_checksum = os.getenv(
         "PRODUCTION_BUNDLE_SHA256", ""
     ).strip().lower()
@@ -65,23 +74,23 @@ def validate_configuration():
 
         if (
             parsed.scheme != "https"
-            or not parsed.hostname
-            or parsed.username
-            or parsed.password
+            or parsed.netloc != "api.github.com"
+            or parsed.path != APPROVED_GITHUB_PATH
+            or parsed.query
+            or parsed.fragment
         ):
 
             raise RuntimeError(
-                "Bundle URL must be a valid "
-                "HTTPS URL without embedded "
-                "username or password."
+                "Bundle URL must match the "
+                "approved GitHub API endpoint."
             )
 
-    return url, expected_checksum
+    return url, token, expected_checksum
 
 
 def download_bundle():
 
-    url, expected_checksum = (
+    url, token, expected_checksum = (
         validate_configuration()
     )
 
@@ -113,11 +122,27 @@ def download_bundle():
     if not url:
 
         raise RuntimeError(
-            "Production bundle URL is required "
-            "when no verified local bundle exists."
+            "Production bundle URL is required."
         )
 
-    print("Downloading production bundle...")
+    if not token:
+
+        raise RuntimeError(
+            "Production bundle access token "
+            "is required."
+        )
+
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github.raw+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "Tomato-Boost-Intelligence"
+    }
+
+    print(
+        "Downloading production bundle "
+        "from private storage..."
+    )
 
     temporary_path = None
 
@@ -135,6 +160,7 @@ def download_bundle():
 
             with requests.get(
                 url,
+                headers=headers,
                 stream=True,
                 timeout=(10, 30),
                 allow_redirects=False
@@ -206,8 +232,6 @@ def download_bundle():
         return BUNDLE_PATH
 
     except requests.RequestException:
-
-        # Do not expose private URLs in error logs.
 
         raise RuntimeError(
             "Production bundle download "
