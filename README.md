@@ -620,6 +620,7 @@ The deployed application has additionally been checked for public page accessibi
 | [Attribution Findings](docs/attribution_findings.md) | Advertising attribution methodology and results |
 | [Causal Methodology](docs/causal_methodology.md) | Identification strategy, statistical inference and limitations |
 | [Root Cause Analysis](docs/root_cause_analysis.md) | Anomaly investigation and recovery scenarios |
+| [Reproduction Guide](docs/reproduction_guide.md) | Complete execution sequence, expected outputs and validation checkpoints |
 
 ## Author
 
