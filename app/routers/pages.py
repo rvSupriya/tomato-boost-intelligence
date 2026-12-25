@@ -81,7 +81,7 @@ def incidents_page(request: Request):
         "rca.html",
         "Root Cause Intelligence",
         "incidents",
-        "Investigating the Kolkata Week-21 GMV decline."
+        "Detect and investigate anomalies across cities and weeks."
     )
 
 

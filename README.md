@@ -311,7 +311,11 @@ Designed for individual restaurant operators.
 
 ### Root Cause Intelligence
 
-Provides an interactive investigation of the Kolkata Week 21 anomaly, including decomposition, affected segments, alternative explanations and recovery scenarios.
+The incident monitor scans every available city-week in the read-only city-day mart, using documented week-over-week rules and minimum-volume checks. Users can filter alerts by city, week, severity and signal, or investigate any city-week. Detail includes daily GMV and payment failure rates, Shapley decomposition, platform/app-version evidence, and cross-city context.
+
+The original Kolkata Week 21 investigation remains available as an archived, validated case with payment-method controls and recovery scenarios. General alerts are not verified causal findings. The monitor operates on the latest loaded snapshot; it does not ingest live events or deliver notifications.
+
+See [Incident monitor methodology](docs/incident_monitor.md) for rules, limitations and testing.
 
 ## 10. Generative AI Analyst
 

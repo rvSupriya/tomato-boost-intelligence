@@ -43,7 +43,7 @@ def test_rca_page_available(rca_page):
 
 def test_rca_page_title(rca_page):
 
-    assert "What happened in Kolkata?" in rca_page.text
+    assert "Anomaly & Root Cause Intelligence" in rca_page.text
 
 
 @pytest.mark.parametrize(
@@ -51,6 +51,16 @@ def test_rca_page_title(rca_page):
     [
         "rca-status",
         "rca-kpis",
+        "rca-filter-city",
+        "rca-filter-week",
+        "rca-filter-severity",
+        "rca-filter-metric",
+        "rca-alert-table",
+        "rca-investigate-city",
+        "rca-investigate-week",
+        "rca-segment-table",
+        "rca-decomposition-table",
+        "rca-validated-case",
         "rca-segment-kpis",
         "rca-impact-kpis",
         "rca-segment-name",
@@ -70,7 +80,6 @@ def test_rca_containers(rca_page, element_id):
         "rca-gmv-chart",
         "rca-failure-chart",
         "rca-waterfall-chart",
-        "rca-benchmark-chart",
         "rca-impact-chart"
     ]
 )
@@ -223,3 +232,57 @@ def test_daily_metrics_available(rca_data):
 def test_limitations_available(rca_data):
 
     assert len(rca_data["incident"]["limitations"]) > 0
+
+
+# These tests use the actual project database on the participant's laptop.
+def test_monitor_covers_all_city_weeks(client):
+    response = client.get("/api/rca/monitor")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["summary"]["cities"] == 9
+    assert data["summary"]["city_weeks"] == 234
+    assert len(data["coverage"]) == 234
+    assert data["summary"]["comparable_city_weeks"] == 225
+
+
+def test_monitor_discovers_kolkata_without_special_detection(client):
+    response = client.get("/api/rca/monitor")
+    assert response.status_code == 200
+    incident = next(row for row in response.json()["incidents"]
+                    if row["city"] == "Kolkata" and row["dataset_week"] == 21)
+    assert incident["status"] == "high"
+    assert incident["gmv_change_inr"] == pytest.approx(-396176)
+    assert any(signal["key"] == "payment_failure_pct" for signal in incident["signals"])
+
+
+def test_dynamic_kolkata_reconciles_to_validated_case(client):
+    result = client.get("/api/rca/investigate", params={
+        "city": "Kolkata", "week_start": "2026-08-24"
+    })
+    assert result.status_code == 200
+    data = result.json()
+    assert data["validated_case"] is True
+    assert data["baseline"]["gmv_inr"] == pytest.approx(1895020)
+    assert data["current"]["gmv_inr"] == pytest.approx(1498844)
+    assert data["decomposition"]["net_change_inr"] == pytest.approx(-396176)
+    assert sum(row["contribution_inr"] for row in data["decomposition"]["factors"]) == pytest.approx(-396176)
+    assert sum(row["payment_failures"] for row in data["segments"]) == 648
+
+
+def test_generic_other_city_investigation(client):
+    result = client.get("/api/rca/investigate", params={
+        "city": "Pune", "week_start": "2026-08-24"
+    })
+    assert result.status_code == 200
+    data = result.json()
+    assert data["current"]["city"] == "Pune"
+    assert data["validated_case"] is False
+    assert data["baseline"]["week_start_date"] == "2026-08-17"
+    assert len(data["daily"]) == 14
+
+
+def test_monitor_unknown_city_returns_404(client):
+    result = client.get("/api/rca/investigate", params={
+        "city": "Missing", "week_start": "2026-08-24"
+    })
+    assert result.status_code == 404
