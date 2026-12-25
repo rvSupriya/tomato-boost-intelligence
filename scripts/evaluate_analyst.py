@@ -16,7 +16,10 @@ OUTPUT_DIR = ROOT / "outputs"
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-API_URL = "https://tomato-boost-intelligence.onrender.com/api/ask"
+API_URL = os.getenv(
+    "ANALYST_EVALUATION_URL",
+    "http://127.0.0.1:8000/api/ask"
+)
 
 REQUEST_TIMEOUT = 90
 
