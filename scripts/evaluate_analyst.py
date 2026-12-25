@@ -302,7 +302,7 @@ def run_evaluation():
             print(f"    Error: {result['error']}")
 
         # Sequential requests to reduce API rate-limit pressure.
-        time.sleep(2)
+        time.sleep(7)
 
     return results
 
