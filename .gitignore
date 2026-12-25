@@ -285,3 +285,5 @@ outputs/ai_evaluation_baseline_summary.json
 outputs/business_answers.csv
 outputs/ai_evaluation_preproduction.csv
 outputs/ai_evaluation_preproduction_summary.json
+
+deployment/

@@ -50,3 +50,5 @@ Thumbs.db
 # Coverage files
 .coverage
 htmlcov
+
+deployment/
