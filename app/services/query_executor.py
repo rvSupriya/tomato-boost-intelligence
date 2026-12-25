@@ -3,7 +3,7 @@ import threading
 
 from datetime import date, datetime
 from decimal import Decimal
-
+from app.config import APP_DATABASE_MODE
 import duckdb
 
 from app.services.database import get_connection
@@ -18,11 +18,25 @@ QUERY_TIMEOUT_SECONDS = 15
 
 
 APPROVED_QUERIES = {
-    "attributed_customer_count": """
+    "attributed_customer_count": (
+        """
+        SELECT metric_value
+            AS attributed_customer_count
+
+        FROM analytics.approved_metrics
+
+        WHERE metric_name =
+            'attributed_customer_count'
+        """
+        if APP_DATABASE_MODE == "production"
+        else
+        """
         SELECT COUNT(DISTINCT customer_id)
             AS attributed_customer_count
+
         FROM analytics.fact_attribution
-    """
+        """
+    )
 }
 
 

@@ -53,3 +53,34 @@ GEMINI_TIMEOUT_SECONDS = int(
 GEMINI_API_BASE_URL = (
     "https://generativelanguage.googleapis.com/v1beta"
 )
+# Application database configuration.
+
+APP_DATABASE_MODE = os.getenv(
+    "APP_DATABASE_MODE",
+    "development"
+).strip().lower()
+
+
+if APP_DATABASE_MODE not in (
+    "development",
+    "production"
+):
+
+    raise RuntimeError(
+        "Invalid APP_DATABASE_MODE configuration."
+    )
+
+
+SERVING_DATABASE_PATH = (
+    ROOT_DIR
+    / "data"
+    / "processed"
+    / "tomato_serving.duckdb"
+)
+
+
+APP_DATABASE_PATH = (
+    SERVING_DATABASE_PATH
+    if APP_DATABASE_MODE == "production"
+    else DATABASE_PATH
+)
