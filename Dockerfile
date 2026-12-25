@@ -28,10 +28,15 @@ RUN groupadd --system appgroup \
 # Copy application files
 COPY --chown=appuser:appgroup . .
 
-# Prepare runtime data directories
-RUN mkdir -p /app/data/processed /app/outputs \
+# Prepare writable runtime directories
+RUN mkdir -p \
+        /app/data/processed \
+        /app/outputs \
+        /app/deployment \
     && chown -R appuser:appgroup \
-       /app/data /app/outputs
+        /app/data \
+        /app/outputs \
+        /app/deployment
 
 # Run without root privileges
 USER appuser
@@ -41,9 +46,9 @@ EXPOSE 8000
 # Application health check
 HEALTHCHECK --interval=30s \
     --timeout=10s \
-    --start-period=30s \
+    --start-period=60s \
     --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8000') + '/health', timeout=5).close()"
 
-# Validate runtime files before starting the server
-CMD ["sh", "-c", "python scripts/validate_production.py && exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --no-proxy-headers"]
+# Provision and validate before starting
+CMD ["sh", "-c", "python scripts/download_production_bundle.py && python scripts/provision_production_data.py && python scripts/validate_production.py && exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --no-proxy-headers"]
