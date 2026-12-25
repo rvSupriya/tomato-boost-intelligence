@@ -45,5 +45,5 @@ HEALTHCHECK --interval=30s \
     --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ.get('PORT', '8000') + '/health', timeout=5).close()"
 
-# Start the production application
-CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --no-proxy-headers"]
+# Validate runtime files before starting the server
+CMD ["sh", "-c", "python scripts/validate_production.py && exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --no-proxy-headers"]
