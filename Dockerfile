@@ -33,6 +33,7 @@ RUN mkdir -p \
         /app/data/processed \
         /app/outputs \
         /app/deployment \
+    && chown appuser:appgroup /app \
     && chown -R appuser:appgroup \
         /app/data \
         /app/outputs \
