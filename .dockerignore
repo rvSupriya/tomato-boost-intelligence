@@ -1,0 +1,52 @@
+# Git metadata
+.git
+.github
+
+# Local Python environment
+.venv
+venv
+env
+
+# Credentials and environment files
+.env
+.env.*
+!.env.example
+
+# Python cache
+**/__pycache__
+**/*.pyc
+**/*.pyo
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Editor configuration
+.vscode
+.idea
+
+# Raw and processed datasets
+data/raw
+data/processed
+**/*.duckdb
+**/*.duckdb.wal
+
+# Original competition documents
+docs/source
+
+# Local analytical outputs
+outputs
+
+# Development tests
+tests
+
+# Logs and temporary files
+**/*.log
+**/*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Coverage files
+.coverage
+htmlcov
