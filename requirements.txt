@@ -1,8 +1,8 @@
-duckdb
-pandas
-numpy
-pyyaml
-pytest
+duckdb==1.2.2
+pandas==2.0.3
+numpy==1.24.4
+PyYAML==6.0.3
+pytest==8.3.5
 statsmodels==0.14.1
 matplotlib==3.7.5
 fastapi==0.115.6
@@ -12,3 +12,4 @@ httpx==0.28.1
 requests==2.32.4
 python-dotenv==1.0.1
 sqlglot==25.34.1
+pydantic==2.10.6
