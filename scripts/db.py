@@ -1,5 +1,5 @@
 from pathlib import Path
-
+import os
 import duckdb
 
 
@@ -41,8 +41,12 @@ def get_connection(
     )
 
     config = {
-        "memory_limit": "1GB",
-        "threads": "2",
+        "memory_limit": os.getenv(
+        "DUCKDB_MEMORY_LIMIT", "1GB"
+    ),
+    "threads": int(
+        os.getenv("DUCKDB_THREADS", "2")
+    ),
         "preserve_insertion_order": "false"
     }
 

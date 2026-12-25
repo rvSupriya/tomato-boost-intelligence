@@ -1,7 +1,7 @@
 import math
 import threading
 import time
-
+import os
 from collections import deque
 
 
@@ -11,7 +11,9 @@ PER_IP_REQUEST_LIMIT = 10
 
 GLOBAL_REQUEST_LIMIT = 30
 
-MAX_CONCURRENT_REQUESTS = 2
+MAX_CONCURRENT_REQUESTS = int(
+    os.getenv("AI_MAX_CONCURRENT_REQUESTS", "2")
+)
 
 MAX_REQUEST_BODY_BYTES = 16 * 1024
 
